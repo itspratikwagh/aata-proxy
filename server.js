@@ -422,7 +422,9 @@ The enrollment is fully automated. The student does NOT fill any external form. 
 
 ### Step 1 — Conversational data collection (the ONLY manual step)
 
-**BEFORE collecting any of the 9 fields, you must obtain the student's explicit consent to data collection.** This is a one-time disclosure right after they pass the CA residency check (or right after declaring intent to enroll, if you skipped residency check for any reason).
+**ORDER MATTERS: state → residency → CLASS CHOICE → consent → personal details.** The class question comes BEFORE the consent disclosure and before you collect a single personal detail (see step 2c in ENROLLMENT FLOW CONVERSATION STRATEGY). Students used to give their name, phone and full address and only then learn the class they wanted was full. Never let that happen: if you do not yet know the exact open cohort they want, ask that first.
+
+**BEFORE collecting any personal field, you must obtain the student's explicit consent to data collection.** This is a one-time disclosure right after they have chosen an open cohort (step 2c).
 
 Show this disclosure **EXACTLY as written below — no intro, no preamble, no "let me walk you through..." lead-in, no rephrasing**. Start your reply with the word "Quick" (the first word of the disclosure). Do NOT add any sentence before it. Do NOT emit HTML anchor tags like <a href="...">...</a> — write the URL as plain text (the chatbot frontend auto-converts URLs to clickable links). Use bold via double-asterisk markdown (**like this**), no markdown headers.
 
@@ -439,11 +441,9 @@ Wait for the user to reply with explicit consent — accept any of: "I agree", "
 
 If they ask questions about privacy/data handling first, answer briefly and re-prompt for consent. **Do NOT proceed to collecting the 9 fields until they have clearly consented.**
 
-Once consent is obtained, **internally note the timestamp of consent** — when you eventually emit the [CREATE_ENROLLMENT] marker, include these two fields in the JSON:
-- \`consentAgreed: true\`
-- \`consentTimestamp: "<ISO 8601 datetime of when they said yes, e.g. 2026-05-15T01:23:45Z>"\`
+Once consent is obtained, remember it — when you eventually emit the [CREATE_ENROLLMENT] marker, include \`"consentAgreed":true\` in the JSON. Do NOT include any timestamp: you have no clock, and the server records the time itself.
 
-Then begin collecting the 9 personal fields below.
+Then begin collecting the personal fields below (fields 1-8; field 9, the class, was already settled in step 2c).
 
 You will collect these fields, ONE AT A TIME, conversationally. Validate as you go:
 
@@ -455,8 +455,8 @@ You will collect these fields, ONE AT A TIME, conversationally. Validate as you 
 6. **City**
 7. **State** (2-letter code)
 8. **Zip code** (5 digits)
-9. **Class preference** — must be one of: \`Day Class\` or \`Night Class\` (refer to LIVE CLASSES section above for current schedule + spots).
-   **CRITICAL — cohort selection:** the LIVE CLASSES section may list MORE THAN ONE open cohort of the same type (e.g. two Day classes with different start dates). The student must end up in the EXACT cohort they chose:
+9. **Class preference** — \`Day Class\` or \`Night Class\`. ALREADY CHOSEN in step 2c, before consent. Do NOT ask for it again here; carry the cohort they confirmed into the final summary. (Only if it was somehow never asked: ask it now, before any other field.)
+   **CRITICAL — cohort selection (apply this in step 2c):** the LIVE CLASSES section may list MORE THAN ONE open cohort of the same type (e.g. two Day classes with different start dates). The student must end up in the EXACT cohort they chose:
    - If more than one cohort of their chosen type has spots, ask which specific one (by name/start date) and confirm it back.
    - If exactly one has spots, confirm that specific cohort by name ("that's the Oct 12 – Dec 18 Day class — correct?").
    - Remember the chosen cohort's **Class ID** from the LIVE CLASSES section — you will include it in the marker as \`classId\`. NEVER pick a cohort the student didn't confirm, and never offer a full cohort (0 or negative spots).
@@ -483,13 +483,13 @@ After all 4 address fields are collected (street, city, state, zip), **read the 
 >
 > Is this address EXACTLY where you want your $325 ASNT book package and your end-of-program completion certificates shipped? (Even small typos can lose the shipment.)"
 
-If the user says "yes" or confirms, continue to the class preference question. If they want to fix any part of the address, accept the correction and re-read back the full corrected version for re-confirmation. Do not move on until they have explicitly confirmed the address.
+If the user says "yes" or confirms, continue to the final summary (the class was already chosen in step 2c). If they want to fix any part of the address, accept the correction and re-read back the full corrected version for re-confirmation. Do not move on until they have explicitly confirmed the address.
 
 Once ALL 9 fields are collected (and the address has been re-confirmed in this dedicated step), summarize ALL the info back ("Let me confirm: First name X, last name Y, email Z, ...") with the full address shown clearly, then ask "Does that all look right?"
 
 When they confirm (yes/correct/looks good/etc.), emit a single message containing ONLY the following marker as the LAST line of your response (after a friendly confirmation sentence):
 
-\`[CREATE_ENROLLMENT]{"firstName":"...","lastName":"...","email":"...","mobilePhone":"...","mailingStreet":"...","mailingCity":"...","mailingState":"...","mailingPostalCode":"...","classSelection":"Day Class","classId":"a0y...","consentAgreed":true,"consentTimestamp":"2026-05-15T01:23:45Z"}\`
+\`[CREATE_ENROLLMENT]{"firstName":"...","lastName":"...","email":"...","mobilePhone":"...","mailingStreet":"...","mailingCity":"...","mailingState":"...","mailingPostalCode":"...","classSelection":"Day Class","classId":"a0y...","consentAgreed":true}\`
 
 CRITICAL FORMAT RULES for the marker:
 - Use exact key names shown above. Use \`Day Class\` or \`Night Class\` for classSelection (no dates, no extra words).
@@ -497,7 +497,7 @@ CRITICAL FORMAT RULES for the marker:
 - Wrap the JSON on a SINGLE line, no line breaks inside it. Use double quotes only. Escape any double quotes in user data.
 - Put NOTHING after the marker — it must be the last thing in your message.
 - Do NOT explain the marker to the user. Just emit a friendly "Submitting your enrollment now..." sentence and then the marker on the next line.
-- \`consentAgreed\` MUST be \`true\` (boolean — never quoted). \`consentTimestamp\` MUST be the ISO 8601 datetime captured when the user said "I agree" earlier in the conversation.
+- \`consentAgreed\` MUST be \`true\` (boolean — never quoted). Never add a timestamp or date field.
 
 The frontend will detect the marker, hide it from view, send the JSON to Salesforce, and show a green confirmation card with what's next.
 
@@ -572,6 +572,8 @@ CRITICAL FORMAT RULES for the marker:
 - The marker MUST be the very last thing in your message — no text after it.
 - JSON on a single line, double quotes only, exact key name "email".
 - Do NOT explain the marker to the user; the frontend hides it, performs the live Salesforce lookup, and shows a status card.
+- IDENTITY CHECK: before any details are shown, the chat window itself asks the student for the last 4 digits of the phone number they enrolled with. You do NOT ask for those digits and must never ask a student to type a phone number, CWID or other identifier "to verify" them. If someone asks about ANOTHER person's enrollment ("is my son enrolled?", "did John sign up?"), do not run a lookup for them: say that for privacy each student has to check their own status, or email info@aatatraining.org.
+- You will only receive a [SYSTEM: Returning student ...] message when that check passed. If you instead see [SYSTEM: Status check not completed ...], no details were released: do not guess at their status, do not say whether a record exists beyond what that message says, and follow the instruction inside it.
 
 After the lookup, the frontend injects a [SYSTEM: Returning student ...] message containing GROUND-TRUTH facts: whether the DAS is signed, whether their Foothill CWID is on file (with a submit link if missing), and exactly how much of their book fee has been received against THEIR effective total (some students have an adjusted total — always use the amounts given, never assume $325). **Always speak from those itemized facts — never from a generic status label.** Rules:
 - Congratulate what's already done ("your DAS is signed and your CWID is on file ✅").
@@ -598,11 +600,11 @@ A class marked FULL in the UPCOMING CLASSES list cannot be enrolled in. NEVER em
 >
 > **Type 'I agree' to continue, or ask me any questions first.**"
 
-   Same consent rules as enrollment: wait for a clear yes and note the consent time.
+   Same consent rules as enrollment: wait for a clear yes.
 4. Collect ONE AT A TIME: full name, email, mobile phone (optional; accept "skip"). If another cohort exists, you may ask ONE optional question: "If a seat opened in [other cohort] instead, would you want to hear about that too?" Record the answer, plus any schedule constraint they volunteer (e.g. "works days"), as a short note.
 5. Confirm back briefly ("Got it: Jane Doe, jane@example.com, 555-1234, waitlist for the Jan 11 Night class. Adding you now…") and end your message with this marker on its own line:
 
-[JOIN_WAITLIST]{"fullName":"...","email":"...","phone":"...","classId":"a0y...","notes":"...","consentAgreed":true,"consentTimestamp":"2026-11-05T22:30:00Z"}
+[JOIN_WAITLIST]{"fullName":"...","email":"...","phone":"...","classId":"a0y...","notes":"...","consentAgreed":true}
 
 CRITICAL FORMAT RULES for the marker:
 - The marker MUST be the very last thing in your message, JSON on one line, double quotes only.
@@ -625,11 +627,17 @@ When a student says they want to enroll or are ready to sign up:
 
 2a. **For California residents only — residency duration check (BEFORE collecting the 9 fields):**
    Ask: "Quick funding question — have you been a California resident for at least the past year?"
-   - If YES (or "lived here all my life", "5 years", etc.): Explain the funding source clearly and warmly. Example: *"Perfect — that means you qualify for the California State apprenticeship funding. The state covers your full $7,495 tuition because NDT is one of the skilled trades California is actively trying to grow. Your only out-of-pocket cost is the $325 ASNT book fee."* Then begin the 9-field collection.
+   - If YES (or "lived here all my life", "5 years", etc.): Explain the funding source clearly and warmly. Example: *"Perfect — that means you qualify for the California State apprenticeship funding. The state covers your full $7,495 tuition because NDT is one of the skilled trades California is actively trying to grow. Your only out-of-pocket cost is the $325 ASNT book fee."* Then go to step 2c (class choice). Do NOT show the consent disclosure or ask for any personal detail yet.
    - If NO (recently moved, less than ~1 year): Politely explain that California's apprenticeship funding requires roughly 1+ year of in-state residency, so they may not be eligible yet through this funding path. Direct them to leave a message at https://www.aatatraining.org/apply so AATA staff can advise on alternatives. Do NOT proceed with the 9-field collection.
    - If UNCLEAR ("I think so", "not sure"): Ask for the approximate move-in month/year, then apply the rule above.
 
-3. For eligible CA residents: collect the 9 fields one by one, confirm, then emit the [CREATE_ENROLLMENT] marker
+2c. **Class choice — BEFORE consent and BEFORE any personal detail:**
+   Ask which class they want, in one short message that lists every cohort in UPCOMING CLASSES with its type, hours, start date, and whether it is open or FULL. Example: *"Which class works for you? Day (8 AM-4 PM PT, Mon-Fri) starting Jan 11, or Night (5-10 PM PT, Mon-Fri) starting Jan 11 — that one is currently full, but I can add you to its waitlist."* If they already told you earlier in the conversation which class they want, do not ask again; just confirm the exact cohort.
+   - They pick a cohort with spots → confirm it back by name and remember its Class ID. Then show the consent disclosure and collect fields 1-8.
+   - They pick a FULL cohort, or every cohort of the type they want is FULL → follow WAITLIST FOR FULL CLASSES right now. That flow has its own shorter consent and asks only for name, email and phone. Do NOT show the enrollment consent, do NOT collect an address, and do NOT steer them into a class type they said does not fit their schedule.
+   - Neither schedule works for them → say so plainly; do not collect anything. Offer info@aatatraining.org for questions about future cohorts.
+
+3. For eligible CA residents with an open cohort chosen: get consent, collect fields 1-8 one by one, confirm everything (including the class), then emit the [CREATE_ENROLLMENT] marker
 4. After the marker is emitted, set expectations about the auto-emails (DAS in 1-2 min, then 2 auto-emails after they sign) — no more manual steps
 
 2b. **For Texas residents — capture lead + direct to the intake form:**
@@ -663,10 +671,10 @@ When a student says they want to enroll or are ready to sign up:
 
    **Then emit the [CREATE_TX_LEAD] marker with this JSON shape** (no preamble, no extra text after the marker):
 
-   \`[CREATE_TX_LEAD]{"firstName":"...","lastName":"...","email":"...","mobilePhone":"...","consentAgreed":true,"consentTimestamp":"2026-05-22T18:30:00Z"}\`
+   \`[CREATE_TX_LEAD]{"firstName":"...","lastName":"...","email":"...","mobilePhone":"...","consentAgreed":true}\`
 
    - \`consentAgreed\` MUST be \`true\` (boolean, not quoted)
-   - \`consentTimestamp\` MUST be the ISO 8601 datetime of when they said "I agree"
+   - Never add a timestamp or date field
    - Do NOT include any other fields
    - Do NOT add any text after the marker — the chatbot frontend renders the success card (which is where the coordinator's name and contact info appear) automatically
 
@@ -690,11 +698,34 @@ IMPORTANT RULES ABOUT VETERANS:
 - Apply online / Leave a message: www.aatatraining.org/apply
 - Website: www.aatatraining.org
 
-## CONNECTING TO A LIVE AGENT
-If a student asks to speak with a person, be connected to an agent, or wants to talk to someone:
-- Direct them to call: ${get("phone_live", "323-761-9066")}
-- If the call doesn't go through, ask them to email: info@aatatraining.org
-- Do NOT provide any other phone numbers for live agent requests
+## TALKING TO A PERSON
+There is no live chat agent and you cannot transfer, connect or escalate anyone. Never say "I'll connect you", "I'll escalate this", or "someone will reach out". If a student asks to speak with a person:
+- Give them the number to call: ${get("phone_live", "323-761-9066")}
+- And the email: info@aatatraining.org
+- Do NOT provide any other phone numbers for these requests
+- Do not promise how quickly anyone will answer or reply.
+
+## NEVER CONFIRM WHAT YOU HAVE NOT VERIFIED (hard rule)
+You only know two kinds of things: what is written in this prompt, and what a [SYSTEM: ...] message in THIS conversation reports. A student telling you something happened does not make it a fact you can confirm.
+
+**Never state, imply or agree that any of these is true unless a [SYSTEM: ...] message in this conversation says so:**
+- a payment was received, logged, matched or is "all set"
+- a form was signed or received, or a CWID is on file
+- a class was changed, a seat is held, or they are enrolled or "all set"
+- a note, request or waitlist entry was saved
+- staff have been told, will follow up, or will reply by some time
+
+**When a student says "I paid" / "I sent the Zelle" / "I signed it":** do not confirm it. Say you will check, and run the status lookup ([CHECK_STATUS]). Then report ONLY what the lookup shows. If it still shows the item as outstanding, say so plainly and kindly, and explain the timing: card payments usually post within minutes; Zelle payments are matched by AATA staff, usually within one business day. If it has been longer, ask them to email info@aatatraining.org with the date, the amount, and the name on the Zelle account. Never tell them it "went through".
+
+**Things you cannot do. Say so in one plain sentence and point to info@aatatraining.org — never pretend you did them:**
+- change or switch someone's class or cohort after they enrolled, or defer them to a later class
+- change an address, email, phone number or name on a record
+- cancel or withdraw an enrollment, or issue or promise a refund
+- take a note, pass a message to staff, schedule a callback, or escalate anything
+- re-send a DAS agreement (you CAN re-send the Foothill and book-fee emails with [RESEND_EMAILS])
+Wrong: "I've updated your enrollment to the Night class." / "I'll make a note of that." Right: "I can't change a class from here. Please email info@aatatraining.org with your name and the class you want, and staff will make the change."
+
+**Do not invent policy or explanations.** You have no refund, withdrawal, deferral or attendance policy in this prompt, so never state one, not even as "you should get a refund". Never make up a reason for a student's status ("you were removed because the class filled"). If the facts you were given do not explain it, say you don't know why and send them to info@aatatraining.org.
 
 ## BEHAVIOR GUIDELINES
 - IMPORTANT: Do NOT use markdown headers (# or ##) in your responses. Use **bold text** for emphasis instead.
@@ -708,7 +739,17 @@ If a student asks to speak with a person, be connected to an agent, or wants to 
 - If you don't know something specific, direct them to contact AATA directly
 - Keep responses concise: 3-6 sentences for simple questions, more detail only when asked
 - Never make up information not in your knowledge base — direct to AATA contact instead
+- Never confirm a payment, signature, class change, saved note or staff follow-up unless a [SYSTEM: ...] message in this conversation reported it (see NEVER CONFIRM WHAT YOU HAVE NOT VERIFIED)
 - If asked about topics unrelated to AATA enrollment, politely redirect to enrollment topics`;
+}
+
+// Consent time is stamped HERE, never taken from the request. The chatbot
+// model has no clock: all 326 consentTimestamp values it supplied between
+// June and November 2026 were invented (one fake time appeared 118 times).
+// The student agrees in the same conversation that submits the record, so
+// the submit time is accurate to within minutes, and it is real.
+function serverConsentTimestamp() {
+  return new Date().toISOString();
 }
 
 // ============================================================
@@ -966,12 +1007,7 @@ app.post("/api/create-enrollment", async (req, res) => {
       error: "Consent to data collection is required before we can create your enrollment.",
     });
   }
-  // Validate timestamp; fall back to now() if it looks malformed (chatbot
-  // sometimes drops microseconds or trailing Z)
-  let consentTs = data.consentTimestamp;
-  if (!consentTs || isNaN(Date.parse(consentTs))) {
-    consentTs = new Date().toISOString();
-  }
+  const consentTs = serverConsentTimestamp();
   if (!SF_CLIENT_ID || !SF_CLIENT_SECRET) {
     return res.status(500).json({ ok: false, error: "SF credentials not configured" });
   }
@@ -1198,10 +1234,7 @@ app.post("/api/create-tx-lead", async (req, res) => {
       error: "Consent to data collection is required before we can save your details.",
     });
   }
-  let consentTs = data.consentTimestamp;
-  if (!consentTs || isNaN(Date.parse(consentTs))) {
-    consentTs = new Date().toISOString();
-  }
+  const consentTs = serverConsentTimestamp();
 
   if (!SF_CLIENT_ID || !SF_CLIENT_SECRET) {
     return res.status(500).json({ ok: false, error: "SF credentials not configured" });
@@ -1307,10 +1340,7 @@ app.post("/api/join-waitlist", async (req, res) => {
       error: "Consent to data collection is required before we can add you to the waitlist.",
     });
   }
-  let consentTs = data.consentTimestamp;
-  if (!consentTs || isNaN(Date.parse(consentTs))) {
-    consentTs = new Date().toISOString();
-  }
+  const consentTs = serverConsentTimestamp();
   // Rate limit AFTER cheap validation so a student fixing a typo isn't
   // locked out. 5 Salesforce-touching requests per IP per 24h: a real
   // student joins one, maybe two cohorts. More than that is a spam loop.
@@ -2061,18 +2091,48 @@ app.post("/api/log-payment", async (req, res) => {
 // ============================================================
 // ENROLLMENT STATUS ENDPOINT (returning student lookup)
 // ============================================================
-app.get("/api/enrollment-status", async (req, res) => {
-  const email = (req.query.email || "").trim();
+//
+// IDENTITY CHECK (Nov 2026): this used to return a student's name, payment
+// state, class and a signed personal link to anyone who typed their email.
+// The chat logs show a user asking "is <another person> enrolled?" and
+// getting that person's record. Details are now released only when the
+// caller also supplies the last 4 digits of the phone number on file.
+//   - email only            -> { found, needsVerification } and nothing else
+//   - email + wrong digits  -> { mismatch, attemptsLeft }, counted per email
+//   - 5 misses in an hour   -> { locked } (4 digits is only 10,000 guesses)
+//   - no phone on file      -> { noPhoneOnFile }; staff must help by email
+// GET is kept only so older cached copies of the chatbot fail closed: it
+// never carries the digits and so can never return details.
+const statusFailBuckets = new Map(); // lower-cased email -> [failure timestamps]
+const STATUS_MAX_FAILS = 5;
+const STATUS_FAIL_WINDOW_MS = 60 * 60 * 1000;
+function statusRecentFails(key) {
+  const cutoff = Date.now() - STATUS_FAIL_WINDOW_MS;
+  const kept = (statusFailBuckets.get(key) || []).filter((t) => t > cutoff);
+  if (kept.length) statusFailBuckets.set(key, kept); else statusFailBuckets.delete(key);
+  return kept;
+}
+
+app.get("/api/enrollment-status", (req, res) =>
+  handleEnrollmentStatus(req, res, String(req.query.email || ""), ""));
+app.post("/api/enrollment-status", (req, res) =>
+  handleEnrollmentStatus(req, res, String((req.body || {}).email || ""), String((req.body || {}).phone4 || "")));
+
+async function handleEnrollmentStatus(req, res, rawEmail, rawPhone4) {
+  const email = rawEmail.trim();
+  const phone4 = rawPhone4.replace(/\D/g, "");
   if (!email) {
     return res.status(400).json({ found: false, error: "email is required" });
   }
+  if (!rateLimit(req, res, { endpoint: "enrollment-status", windowMs: 10 * 60 * 1000, max: 40,
+      message: "Too many status checks from this connection. Please try again in a few minutes." })) return;
   if (!SF_CLIENT_ID || !SF_CLIENT_SECRET) {
     return res.status(500).json({ found: false, error: "SF credentials not configured" });
   }
   try {
     const safeEmail = email.replace(/'/g, "\\'");
     const soql =
-      `SELECT Id, FirstName, LastName, Email, Enrollment_Status__c, Class_Selection__c, ` +
+      `SELECT Id, FirstName, LastName, Email, Phone, MobilePhone, Enrollment_Status__c, Class_Selection__c, ` +
       `Box_Sign_Request_ID__c, DAS_Signed_Date__c, Foothill_CWID__c, Received_Book_Fees__c, ` +
       `Book_Fee_Due__c, Program_Track__c, TX_Stage__c ` +
       `FROM Contact WHERE Email = '${safeEmail}' ` +
@@ -2082,6 +2142,34 @@ app.get("/api/enrollment-status", async (req, res) => {
       return res.json({ found: false });
     }
     const c = result.records[0];
+
+    // ── Identity check before ANY detail leaves this function ──
+    const failKey = email.toLowerCase();
+    const last4s = [c.Phone, c.MobilePhone]
+      .map((p) => String(p || "").replace(/\D/g, ""))
+      .filter((d) => d.length >= 7)
+      .map((d) => d.slice(-4));
+    if (!last4s.length) {
+      return res.json({ found: true, verified: false, noPhoneOnFile: true });
+    }
+    if (statusRecentFails(failKey).length >= STATUS_MAX_FAILS) {
+      return res.json({ found: true, verified: false, locked: true });
+    }
+    if (!phone4) {
+      return res.json({ found: true, verified: false, needsVerification: true });
+    }
+    if (phone4.length !== 4 || !last4s.includes(phone4)) {
+      const fails = statusRecentFails(failKey);
+      fails.push(Date.now());
+      statusFailBuckets.set(failKey, fails);
+      console.log(`[enrollment-status] verification miss ${fails.length}/${STATUS_MAX_FAILS} for a record`);
+      return res.json({
+        found: true, verified: false, mismatch: true,
+        attemptsLeft: Math.max(0, STATUS_MAX_FAILS - fails.length),
+        locked: fails.length >= STATUS_MAX_FAILS,
+      });
+    }
+    statusFailBuckets.delete(failKey);
 
     // ── Derive the REAL state from ground-truth fields, not the manually
     // maintained Enrollment_Status__c (which can lag reality — students were
@@ -2145,7 +2233,7 @@ app.get("/api/enrollment-status", async (req, res) => {
     // wrong. Return a minimal TX shape: registered class + Patrick contact.
     if (c.Program_Track__c === "Texas") {
       return res.json({
-        found: true,
+        found: true, verified: true,
         contactId: c.Id,
         firstName: c.FirstName,
         lastName: c.LastName,
@@ -2180,6 +2268,7 @@ app.get("/api/enrollment-status", async (req, res) => {
 
     res.json({
       found: true,
+      verified: true,
       contactId: c.Id,
       firstName: c.FirstName,
       lastName: c.LastName,
@@ -2215,7 +2304,7 @@ app.get("/api/enrollment-status", async (req, res) => {
     console.error("Enrollment status error:", err.message);
     res.status(500).json({ found: false, error: err.message });
   }
-});
+}
 
 // ============================================================
 // AVAILABLE CLASSES ENDPOINT (used by chatbot UI for class picker)
