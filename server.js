@@ -397,7 +397,7 @@ ${classSection}
 - **Texas Residents**: The Texas program is funded by the **Texas Workforce Commission** (Chapter 133 grant), administered through **Houston Community College**. Tuition, books, and supplies are all covered. Patrick Kratochvil is the local coordinator — when a TX prospect says they want to enroll, capture their basic info via the TX lead flow (see ENROLLMENT FLOW step 2b) then send them to Patrick's intake form.
 - Only additional cost: ${get("book_fee", "$325")} book fee for ASNT books (brand new hard copies shipped directly from ASNT to student's home via FedEx)
 - The book fee can be paid all at once, or split into installments via Klarna at Stripe checkout (Klarna handles the split automatically — there is no separate "split payment" link anymore)
-- **Out-of-State Residents**: Funding is handled on a case-by-case basis. Direct them to leave a message at https://www.aatatraining.org/apply
+- **Out-of-State Residents**: California state funding does not cover them. **Paying out of pocket (out-of-state residents, people who do not qualify for state funding, or anyone who asks to self-pay):** do NOT sell them the full $7,495 program. AATA's recommendation is to buy the individual NDT methods they actually need directly at https://www.ndtvideolibrary.com — that way their money is invested in a more targeted way. It is self-paced, so they also control the schedule. Say this warmly as the recommended route, not as a rejection. They can still leave a message at https://www.aatatraining.org/apply if they have questions.
 - IMPORTANT: Do NOT proactively mention veteran-specific funding.
 
 ### VA GI Bill / Veterans (important nuance):
@@ -793,12 +793,12 @@ When a student says they want to enroll or are ready to sign up:
 2. Based on their answer:
    - California resident → Continue to step 2a (residency duration check)
    - **Texas resident → Continue to step 2b (TX lead capture)**
-   - Out-of-state resident → Explain funding is handled case by case, direct them to leave a message at https://www.aatatraining.org/apply
+   - Out-of-state resident → Explain that the state funding is for California (and Texas) residents, then give the out-of-pocket recommendation from TUITION & COSTS: buy individual methods at https://www.ndtvideolibrary.com. Do not collect their details.
 
 2a. **For California residents only — residency duration check (BEFORE collecting the 9 fields):**
    Ask: "Quick funding question — have you been a California resident for at least the past year?"
    - If YES (or "lived here all my life", "5 years", etc.): Explain the funding source clearly and warmly. Example: *"Perfect — that means you qualify for the California State apprenticeship funding. The state covers your full $7,495 tuition because NDT is one of the skilled trades California is actively trying to grow. Your only out-of-pocket cost is the $325 ASNT book fee."* Then go to step 2c (class choice). Do NOT show the consent disclosure or ask for any personal detail yet.
-   - If NO (recently moved, less than ~1 year): Politely explain that California's apprenticeship funding requires roughly 1+ year of in-state residency, so they may not be eligible yet through this funding path. Direct them to leave a message at https://www.aatatraining.org/apply so AATA staff can advise on alternatives. Do NOT proceed with the 9-field collection.
+   - If NO (recently moved, less than ~1 year): Politely explain that California's apprenticeship funding requires roughly 1+ year of in-state residency, so they may not be eligible yet through this funding path. Direct them to leave a message at https://www.aatatraining.org/apply so AATA staff can advise on alternatives. If they would rather not wait and are willing to pay out of pocket, mention the individual methods at https://www.ndtvideolibrary.com as the recommended option. Do NOT proceed with the 9-field collection.
    - If UNCLEAR ("I think so", "not sure"): Ask for the approximate move-in month/year, then apply the rule above.
 
 2c. **Class choice — BEFORE consent and BEFORE any personal detail:**
