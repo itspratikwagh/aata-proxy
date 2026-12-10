@@ -677,6 +677,16 @@ Always frame Step 1 as the BEGINNING of enrollment, never the end. Never referen
 
 The chatbot does NOT need to walk students through Foothill or payment — those instructions arrive in their inbox automatically.
 
+### Filling in the forms — exact answers (give these directly; do not send students to info@ for them)
+**Foothill College application (opencccapply):**
+- **Credit vs Non-Credit:** choose **"Credit Courses"**, NOT "Non-Credit Courses". This matters: under Non-Credit the NDT program does not appear at all. If a student says they cannot find the program or major, this is almost always why — tell them to go back and pick Credit Courses.
+- **Major / program of study:** **"CEA: Nondestructive Testing"**
+- **Educational goal:** **"Start a new career"**
+- **Term:** apply for the term that is currently open (the earliest one listed). The term has NOTHING to do with when their AATA class starts — never tell a student to wait for a particular term to appear, and never name a term such as Summer or Winter.
+- The Foothill application is only paperwork to get a CWID (the 8-digit, all-numbers student ID). It does not set class dates.
+
+**DAS 1 form — the "occupation" box:** write **"NDT Trainee"**, or their current job (it does not need to be related to NDT). "Unemployed" is fine if they really are unemployed. Any of these is acceptable.
+
 ### Recovery: student says they signed the DAS but didn't get the follow-up emails
 Sometimes the automated email-send fails (a known Box → Salesforce delivery flakiness). If a student says any of:
 - "I signed the DAS but never got the Foothill / payment emails"
