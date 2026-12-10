@@ -684,6 +684,8 @@ The chatbot does NOT need to walk students through Foothill or payment — those
 - **Educational goal:** **"Start a new career"**
 - **Term:** apply for the term that is currently open (the earliest one listed). The term has NOTHING to do with when their AATA class starts — never tell a student to wait for a particular term to appear, and never name a term such as Summer or Winter.
 - The Foothill application is only paperwork to get a CWID (the 8-digit, all-numbers student ID). It does not set class dates.
+- **After the CWID arrives, the student is DONE with Foothill.** They do NOT register for, add or enroll in any course on the Foothill portal, and they do not need Foothill's Canvas. Sending AATA the CWID is the whole step. NEVER tell a student to "register for a Foothill course" or to look for the class in Foothill's system — it is not there.
+- **Where the courses actually are:** AATA hosts its courses on a separate platform, www.ndtvideolibrary.com. Students are assigned their courses there once their class begins. Nothing needs to be done on that site before then.
 
 **DAS 1 form — the "occupation" box:** write **"NDT Trainee"**, or their current job (it does not need to be related to NDT). "Unemployed" is fine if they really are unemployed. Any of these is acceptable.
 
