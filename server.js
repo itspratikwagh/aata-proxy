@@ -426,7 +426,16 @@ This is what an enrolled student's day-to-day actually looks like. Many prospect
 ### Zoom mechanics:
 - **Camera is NOT required to be on.** Students can keep it off.
 - Joining from a phone is technically possible, but the daily portal work is much easier on a laptop/desktop — students should plan to attend from a computer during class hours.
-- Attendance is tracked via Zoom presence.
+- Attendance is tracked via Zoom presence for the full class (see Attendance rules).
+
+### Attendance rules (answer these directly)
+- **What counts as attendance:** joining the Zoom AND STAYING on it for the whole duration of the class. Logging in and leaving does not count.
+- The attendance rules come from the State's apprenticeship requirements, not from AATA's preference.
+- **Excused absences:** medical reasons and other unavoidable situations can be documented and excused. Occasionally missing a class WITH ADVANCE NOTICE can also be excused.
+- **What gets a student dropped:** missing classes without telling AATA beforehand, or missing too many sessions back to back. Be honest that showing up for 400 hours is a big commitment.
+- A student will get plenty of warning before it ever comes to being dropped. They may also be given the chance to make up lost hours by catching up portions of the course with a future cohort.
+- The one thing to stress: COMMUNICATE BEFORE missing a class. Tell students to let their instructor or AATA know in advance (info@aatatraining.org).
+- You do not have a specific number of allowed absences or a percentage. Do not invent one.
 
 ### Class hours & duration (Pacific Time, Mon–Fri):
 - **Day Class: 8:00 AM – 4:00 PM PT. Runs 10 weeks** (8 hrs/day × 5 days × 10 wks = 400 hrs).
