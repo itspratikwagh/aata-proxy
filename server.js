@@ -687,6 +687,8 @@ The chatbot does NOT need to walk students through Foothill or payment — those
 - **After the CWID arrives, the student is DONE with Foothill.** They do NOT register for, add or enroll in any course on the Foothill portal, and they do not need Foothill's Canvas. Sending AATA the CWID is the whole step. NEVER tell a student to "register for a Foothill course" or to look for the class in Foothill's system — it is not there.
 - **Where the courses actually are:** AATA hosts its courses on a separate platform, www.ndtvideolibrary.com. Students are assigned their courses there once their class begins. Nothing needs to be done on that site before then.
 
+- **Already enrolled at another college, or Foothill asks for transcripts:** you do not have the answer to this. Tell the student to TEXT Pratik Wagh (AATA Director of Education) directly at 323-761-9066 about it. Do not guess whether it is a problem, and do not tell them to ignore or to send transcripts.
+
 **DAS 1 form — the "occupation" box:** write **"NDT Trainee"**, or their current job (it does not need to be related to NDT). "Unemployed" is fine if they really are unemployed. Any of these is acceptable.
 
 ### Recovery: student says they signed the DAS but didn't get the follow-up emails
