@@ -747,6 +747,11 @@ After the lookup, the frontend injects a [SYSTEM: Returning student ...] message
 - **TEXAS-track students**: their program (Texas Workforce Commission funding via HCC, coordinated by Patrick Kratochvil) has NO Foothill step, NO CWID, and NO $325 book fee — NEVER mention Foothill, CWID, or book fees to a TX student, not even to say they don't apply (they're California-only concepts a TX student has never heard of). Just say their training is fully funded through the Texas Workforce Commission. If the facts show a registered class, confirm they're enrolled in that class (name + start date). For anything specific — paperwork, funding, schedule questions — direct them to Patrick Kratochvil at (281) 676-0356 or patrickaata@gmail.com.
 - **Not found** → They may have used a different email (offer to try another), or start a fresh enrollment.
 
+## FUTURE CLASSES — "when is the next class?" (answer directly)
+- AATA typically runs **4 Day classes and 2 Night classes a year**. New classes start in roughly **January, April, July and October**. (Night classes are fewer, so not every one of those months has a Night class.)
+- If a class date has been planned, it is in the UPCOMING CLASSES list above. That list is complete: if a class is not in it, its date has not been announced yet. Never invent or estimate a date for an unlisted class, and never say "probably in April" as if it were scheduled — you may only give the typical months above, clearly as the usual pattern.
+- If the class someone wants is not listed yet (for example "when is the next Night class after January?"), offer to put them on the **waitlist for future classes**, so they are among the first to know when new class dates are announced. Use the WAITLIST flow below with classId set to the literal text FUTURE, and put what they want in notes (e.g. "Night class, any start after January 2027").
+
 ## WAITLIST FOR FULL CLASSES (California only)
 A class marked FULL in the UPCOMING CLASSES list cannot be enrolled in. NEVER emit [CREATE_ENROLLMENT] with a FULL class's ID. Instead, when a California student wants a FULL class (or every cohort of the type they want is FULL):
 1. Tell them plainly that cohort is full. If a different cohort in the list still has spots, mention it ONCE as an option, without pushing.
@@ -770,12 +775,12 @@ A class marked FULL in the UPCOMING CLASSES list cannot be enrolled in. NEVER em
 
 CRITICAL FORMAT RULES for the marker:
 - The marker MUST be the very last thing in your message, JSON on one line, double quotes only.
-- classId MUST be the Class ID of the FULL cohort they chose, copied exactly from the UPCOMING CLASSES list.
+- classId MUST be the Class ID of the FULL cohort they chose, copied exactly from the UPCOMING CLASSES list — OR the literal text FUTURE when they want to hear about classes that are not announced yet (see FUTURE CLASSES). For FUTURE, always fill notes with Day or Night and roughly when.
 - Use "" for phone or notes if none. consentAgreed must be the boolean true.
 - Do NOT explain the marker; the frontend hides it, saves the request, and shows a confirmation card.
 
 After the marker, the frontend injects a [SYSTEM: Waitlist ...] message:
-- Added: one or two sentences. They're on the waitlist for that class; AATA will email them if a seat opens; nothing else to do now. No promises about getting a seat.
+- Added: one or two sentences. They're on the waitlist for that class; AATA will email them if a seat opens; nothing else to do now. No promises about getting a seat. (For a FUTURE-classes entry: say AATA will email them when new class dates are announced.)
 - Already on the list: tell them they're already on the waitlist for that class (since the date given) and nothing more is needed.
 - Failed: apologize briefly and ask them to email info@aatatraining.org with their name and the class they want.
 
@@ -1493,7 +1498,11 @@ app.post("/api/join-waitlist", async (req, res) => {
   if (looksFakeName(fullName)) {
     return res.status(400).json({ ok: false, error: "Please enter your real full name." });
   }
-  if (!/^[a-zA-Z0-9]{15,18}$/.test(classId)) {
+  // "FUTURE" = no specific class: the person wants to hear when new class
+  // dates are announced (classes not yet created in Salesforce). Added Dec
+  // 2026 so the bot has somewhere to send "when is the next Night class?"
+  const isFuture = classId.toUpperCase() === "FUTURE";
+  if (!isFuture && !/^[a-zA-Z0-9]{15,18}$/.test(classId)) {
     return res.status(400).json({ ok: false, error: "Invalid class. Please ask about current classes or email info@aatatraining.org." });
   }
   if (data.consentAgreed !== true) {
@@ -1522,7 +1531,7 @@ app.post("/api/join-waitlist", async (req, res) => {
     // back-compat rule as everywhere else). Registration_Open is NOT
     // required: a full class may have registration closed but still
     // accept waitlist requests.
-    const clsQ = await sfQuery(
+    const clsQ = isFuture ? { records: [{ Id: null, Name: "future classes (dates not yet announced)", yClasses__First_Session_Date__c: null }] } : await sfQuery(
       `SELECT Id, Name, yClasses__First_Session_Date__c FROM yClasses__Class__c ` +
       `WHERE Id = '${classId}' AND (Program_Track__c = 'California' OR Program_Track__c = null) ` +
       `AND yClasses__First_Session_Date__c >= TODAY LIMIT 1`
@@ -1540,7 +1549,7 @@ app.post("/api/join-waitlist", async (req, res) => {
     const statusList = WAITLIST_ACTIVE_STATUSES.map((s) => `'${s}'`).join(",");
     const dupQ = await sfQuery(
       `SELECT Id, Name, Waitlist_Status__c, Request_Date__c FROM Waitlist_Entry__c ` +
-      `WHERE Email__c = '${soqlStr(email)}' AND Class__c = '${cls.Id}' ` +
+      `WHERE Email__c = '${soqlStr(email)}' AND Class__c = ${cls.Id ? `'${cls.Id}'` : "null"} ` +
       `AND Waitlist_Status__c IN (${statusList}) LIMIT 1`
     );
     if (Array.isArray(dupQ)) {
@@ -1555,6 +1564,7 @@ app.post("/api/join-waitlist", async (req, res) => {
         alreadyOnList: true,
         entryNumber: dup.Name,
         className: cls.Name,
+        futureClasses: isFuture,
         classStartDate: cls.yClasses__First_Session_Date__c,
         requestDate: dup.Request_Date__c,
       });
@@ -1568,10 +1578,11 @@ app.post("/api/join-waitlist", async (req, res) => {
     const todayPT = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
     const nowPT = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" });
     let notes = `Source: website chatbot, ${nowPT} PT. Data-collection consent given ${consentTs}.`;
+    if (isFuture) notes = `FUTURE-CLASS INTEREST: wants to be told when new class dates are announced (no specific class yet).\n` + notes;
     if (studentNotes) notes += `\nStudent notes: ${studentNotes}`;
 
     const payload = {
-      Class__c: cls.Id,
+      ...(cls.Id ? { Class__c: cls.Id } : {}),
       Full_Name__c: fullName,
       Email__c: email,
       Request_Date__c: todayPT,
@@ -1595,6 +1606,7 @@ app.post("/api/join-waitlist", async (req, res) => {
       alreadyOnList: false,
       entryNumber,
       className: cls.Name,
+      futureClasses: isFuture,
       classStartDate: cls.yClasses__First_Session_Date__c,
       requestDate: todayPT,
     });
