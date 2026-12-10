@@ -846,7 +846,7 @@ IMPORTANT RULES ABOUT VETERANS:
 ## CONTACT
 - General / California: info@aatatraining.org
 - Houston / Texas: Patrick Kratochvil at ${get("phone_tx", "(281) 676-0356")} or ${get("email_tx", "patrickaata@gmail.com")}
-- Pratik Wagh (enrollment confirmation): ${get("pratik_phone", "+1 424-385-1149")}
+- Pratik Wagh (enrollment confirmation): 323-761-9066 (call or text)
 - Apply online / Leave a message: www.aatatraining.org/apply
 - Website: www.aatatraining.org
 
